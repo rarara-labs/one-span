@@ -1,0 +1,800 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f7ef">
+<title>오늘도 한 뼘</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌱</text></svg>">
+<style>
+:root{--ink:#233e35;--muted:#6b7c72;--green:#38694e;--light:#e6efe1;--paper:#fbfcf7;--line:#e3e8dd;--gold:#a87428;--shadow:0 7px 25px #28452f0b}
+*{box-sizing:border-box}
+body{margin:0;background:#f1f4eb;color:var(--ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,'Noto Sans KR',sans-serif;font-size:15px;line-height:1.5}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;color:inherit;border:0;border-radius:12px;background:#e6ece1;padding:10px 14px;font-weight:650;min-height:42px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #91b7a2;outline-offset:2px}
+button.primary{background:var(--green);color:white}
+button.ghost{background:transparent;border:1px solid var(--line)}
+button.small{font-size:13px;min-height:34px;padding:6px 10px}
+button.danger{color:#9c4945;background:#f9e9e4}
+button:disabled{opacity:.45;cursor:default}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid #d8e1d6;border-radius:10px;background:#fff;color:var(--ink);min-height:44px}
+label{display:block;font-size:13px;font-weight:650;color:var(--muted);margin:10px 0 5px}
+h1,h2,h3,h4,p{margin:0}
+h1{font-size:25px;letter-spacing:-1px}h2{font-size:20px;letter-spacing:-.6px}h3{font-size:16px}
+small,.muted{color:var(--muted);font-size:13px}
+.shell{max-width:960px;margin:auto;padding:20px 20px 100px}
+.header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 0 18px}
+.brand{display:flex;align-items:center;gap:12px}
+.brandmark{font-size:28px;background:#dcead8;border-radius:18px;width:54px;height:54px;display:grid;place-items:center}
+.eyebrow{font-size:11px;letter-spacing:2px;color:var(--muted);font-weight:800}
+.headright{display:flex;align-items:center;gap:8px}
+.syncchip{font-size:12px;padding:4px 9px;border-radius:20px;background:#edf2e8;color:#4f7659;font-weight:700;white-space:nowrap}
+.syncchip.off{background:#faeed7;color:#936b28}
+.profiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:19px}
+.profile{background:#fff;border:2px solid transparent;box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 3px;min-width:0}
+.profile.selected{border-color:#689576;background:#e7f0e2}
+.avatar{font-size:27px}
+.profile span:last-child{font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hero{background:linear-gradient(125deg,#e4efd8,#f8f6e5);border:1px solid #dfe9d5;border-radius:22px;padding:24px;display:grid;grid-template-columns:1fr auto;gap:15px;align-items:center;margin-bottom:16px}
+.hero h2{font-size:25px;margin:4px 0}
+.heroart{font-size:54px;text-align:center;line-height:1.1}
+.heroart small{display:block;margin-top:8px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.stat,.panel{background:white;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+.stat{padding:15px;min-width:0}
+.num{font-size:25px;font-weight:800;letter-spacing:-.8px;overflow-wrap:anywhere}
+.stat .num{color:var(--green)}
+.stat.money .num{color:var(--gold)}
+.panel{padding:19px;margin:0 0 15px}
+.panelhead,.line,.task,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.panelhead{margin-bottom:14px;flex-wrap:wrap}
+.progress{height:9px;background:#edf1e9;border-radius:20px;overflow:hidden;margin:12px 0}
+.progress i{display:block;background:#77a77c;height:100%;border-radius:20px;transition:width .2s}
+.task{padding:12px 0;border-top:1px solid #eff1ec}
+.taskmain{display:flex;align-items:center;gap:11px;flex:1;min-width:0;text-align:left;background:none;padding:0;font-weight:600;flex-wrap:wrap}
+.tick{width:31px;height:31px;border:2px solid #d1ddcf;border-radius:10px;display:grid;place-items:center;flex:none;color:transparent;font-size:17px}
+.task.approved .tick{background:#4c805b;border-color:#4c805b;color:white}
+.task.approved .tasktext{color:#6b7c72;text-decoration:line-through}
+.task.pending .tick{background:#fbefd0;border-color:#e6c77c;color:#8a6a1e;font-size:15px}
+.task.rejected .tick{background:#fbe6df;border-color:#e3a998;color:#9c4945}
+.tasktext{overflow-wrap:anywhere;flex:1;min-width:0}
+.stchip{font-size:11px;font-weight:750;border-radius:10px;padding:2px 7px;white-space:nowrap}
+.stchip.pending{background:#fbefd0;color:#8a6a1e}.stchip.rejected{background:#fbe6df;color:#9c4945}.stchip.approved{background:#dcebd8;color:#315d43}
+.taskright{display:flex;flex-direction:column;align-items:flex-end;gap:1px}
+.point{font-weight:750;color:var(--gold);font-size:13px;white-space:nowrap}
+.won{font-size:12px;color:var(--muted);white-space:nowrap}
+.chip{border-radius:20px;background:#edf2e8;padding:5px 10px;color:#4f7659;font-size:12px;font-weight:700;white-space:nowrap}
+.note{background:#f8f7ed;border-radius:12px;padding:12px;margin-top:12px;color:#766b4e;font-size:13px}
+.nav{position:fixed;bottom:0;left:0;right:0;z-index:10;background:#fffffff5;border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:5px;backdrop-filter:blur(12px)}
+.nav:empty{display:none}
+.nav button{position:relative;background:transparent;color:#718075;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:60px;max-width:150px;flex:1;padding:7px 2px}
+.nav button span.ico{font-size:22px;line-height:1.1}
+.nav button.active{background:#e7efe1;color:#315d43}
+.badge{position:absolute;top:2px;left:calc(50% + 6px);background:#c4553f;color:#fff;border-radius:10px;font-size:10px;min-width:18px;height:18px;padding:0 4px;display:grid;place-items:center;font-weight:800;line-height:1}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.cols>.panel{min-width:0}
+.rule{border-top:1px solid var(--line);padding:12px 0}
+.rule:first-of-type{border:0}
+.rule .row{flex-wrap:wrap}
+.rulebuttons{display:flex;gap:6px;flex:none}
+.rulebuttons button{font-size:12px;min-height:35px;padding:6px 9px}
+.rulebuttons .yes{background:#dcebd8;color:#315d43}
+.rulebuttons .retry{background:#faeed7;color:#936b28}
+.daygrid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:12px 0}
+.day{background:#f3f5ef;min-height:67px;padding:6px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;gap:3px}
+.day.selected{outline:2px solid #6e9d77;background:#e3efdf}
+.day.blank{visibility:hidden}
+.day.today{font-weight:800}
+.day small{font-size:10px}
+.day.has{background:#e7f0e1}
+.fieldrow{display:grid;grid-template-columns:1fr 90px;gap:8px}
+.fieldrow.pay{grid-template-columns:1fr 1fr}
+.listrow{display:flex;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.listrow>div:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
+.formactions{display:flex;gap:8px;margin-top:13px;flex-wrap:wrap}
+.empty{text-align:center;padding:22px;color:var(--muted)}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#274737;color:white;border-radius:20px;padding:10px 20px;z-index:40;max-width:92%;text-align:center;box-shadow:var(--shadow)}
+.hidden{display:none!important}
+.weekdots{display:flex;gap:7px;margin:13px 0}
+.weekdot{flex:1;border-radius:10px;background:#f0f3eb;text-align:center;padding:7px 1px;font-size:12px}
+.weekdot.filled{background:#dbead7;color:#315d43}
+.weekdot.pend{background:#fbefd0;color:#8a6a1e}
+.pill{display:inline-block;background:#f2ead5;color:#87601e;border-radius:20px;padding:3px 9px;font-size:12px;font-weight:750;vertical-align:middle}
+.checkline{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:14px;font-size:13px;color:var(--muted);font-weight:600}
+.checkline input{width:20px;min-height:20px;margin:0}
+.footertext{text-align:center;font-size:12px;color:var(--muted);padding:10px}
+.switches{display:flex;flex-wrap:wrap;gap:6px}
+.switches button.active{background:var(--green);color:#fff}
+.recs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.kidcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.kidcard{border:1px solid var(--line);border-radius:16px;padding:14px;background:#fbfcf8}
+.kidcard .num{color:var(--gold);margin:2px 0}
+.pendgroup h4{margin:14px 0 2px;font-size:14px}
+.pendrow{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid #eff1ec}
+.pendrow>div:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
+.minus{color:#9c4945;font-weight:750;white-space:nowrap}.plus{color:#4c805b;font-weight:750;white-space:nowrap}
+.center{text-align:center}
+.setup ol{padding-left:20px;margin:10px 0}.setup li{margin:5px 0}
+textarea.code{font-family:ui-monospace,Consolas,monospace;font-size:12px}
+.modalbg{position:fixed;inset:0;background:#1d2e2580;z-index:30;display:grid;place-items:center;padding:16px}
+.pinbox{background:#fff;border-radius:22px;padding:22px;width:100%;max-width:330px;text-align:center;box-shadow:0 20px 50px #0003}
+.pindots{display:flex;justify-content:center;gap:14px;margin:18px 0 6px}
+.pindots i{width:15px;height:15px;border-radius:50%;border:2px solid #9fb8a6}
+.pindots i.on{background:var(--green);border-color:var(--green)}
+.pinmsg{min-height:20px;font-size:13px;color:#9c4945}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.keypad button{min-height:56px;font-size:21px;background:#f0f4ec}
+.keypad button.fn{font-size:14px;background:#fff;border:1px solid var(--line)}
+@media(max-width:620px){
+ .shell{padding:12px 12px 90px}.header{padding-bottom:13px}.hero{padding:17px}.hero h2{font-size:21px}.heroart{font-size:43px}
+ .cols{grid-template-columns:1fr;gap:0}.stat{padding:10px}.num{font-size:20px}.panel{padding:15px}
+ .profile{padding:8px 2px}.avatar{font-size:23px}.profile span:last-child{font-size:12px}.day{min-height:57px}
+ .brandmark{width:45px;height:45px}.header h1{font-size:22px}.header .ghost{font-size:12px;padding:6px 9px}.tasktext{font-size:14px}
+ .eyebrow{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="shell">
+  <header class="header">
+    <div class="brand"><div class="brandmark">🌱</div><div><div class="eyebrow">OUR FAMILY GARDEN</div><h1>오늘도 한 뼘</h1></div></div>
+    <div class="headright"><span id="sync"></span><button id="gear" class="ghost hidden" data-act="tab" data-val="settings">⚙ 설정</button></div>
+  </header>
+  <div id="profiles" class="profiles"></div>
+  <div id="app"></div>
+  <div class="footertext">우리 가족은 서로 비교하지 않고, 어제의 나와 함께 자라요.</div>
+</main>
+<nav class="nav" id="nav"></nav>
+<div id="toast" class="toast hidden" role="status"></div>
+<div id="modal" class="modalbg hidden"></div>
+<input type="file" id="importFile" accept="application/json,.json" hidden>
+<script type="module">
+/* ================================================================
+   ▼ Firebase 설정 ▼
+   Firebase 콘솔 > 프로젝트 설정 > 내 앱 에서 복사한 값을 넣으면
+   모든 기기가 자동으로 연결돼요. (null 이면 첫 화면에서 붙여넣기)
+   예) const FIREBASE_CONFIG = { apiKey:"...", authDomain:"...",
+        databaseURL:"https://...firebasedatabase.app", projectId:"...", appId:"..." };
+   ================================================================ */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyB8YDeIfL0l9tx_4gFH1BU22P16-W1t3GM",
+  authDomain: "one-span-family.firebaseapp.com",
+  databaseURL: "https://one-span-family-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "one-span-family",
+  storageBucket: "one-span-family.firebasestorage.app",
+  messagingSenderId: "720667061563",
+  appId: "1:720667061563:web:fe24cb9f2becbf7aa91b1e"
+};
+
+const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
+const FAMILY_ID = 'main';
+const LS = {state:'one-span-family-v2', cfg:'one-span-firebase-config', mode:'one-span-mode', parent:'one-span-parent-device', sel:'one-span-selected', old:'one-span-family-v1'};
+const days = ['월','화','수','목','금','토','일'];
+const RECOMMENDED_RULES = ['나쁜 말, 상처 주는 말 사용하지 않기','약속 지키기 · 어려우면 미리 이야기하기','화가 나도 소리 지르거나 때리지 않기','잘못했을 때 솔직하게 사과하기','서로의 이야기를 끝까지 듣기','가족끼리 비교하지 않기','부탁할 때 존중하는 말 사용하기','고마운 일이 있으면 표현하기'];
+const LOCK_MS = 5 * 60 * 1000;
+
+/* ---------- 작은 도구들 ---------- */
+const $ = id => document.getElementById(id);
+const esc = x => String(x ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const clone = o => o == null ? null : JSON.parse(JSON.stringify(o));
+const num = n => Math.round(Number(n || 0)).toLocaleString('ko-KR');
+const won = n => num(n) + '원';
+const sum = (arr, f) => arr.reduce((a, x) => a + (Number(f(x)) || 0), 0);
+function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+function lsSet(k, v){ try { localStorage.setItem(k, v); return true; } catch(e){ return false; } }
+function lsDel(k){ try { localStorage.removeItem(k); } catch(e){} }
+function list(o){ return Object.entries(o || {}).filter(([, v]) => v && typeof v === 'object').map(([id, v]) => ({...v, id})).sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || a.id.localeCompare(b.id)); }
+function toObj(arr){ const o = {}; (arr || []).forEach((x, i) => { if (!x || typeof x.id !== 'string') return; const {id, ...rest} = x; o[id] = {...rest, order: i}; }); return o; }
+function nextOrder(o){ return Math.max(-1, ...list(o).map(x => +x.order || 0)) + 1; }
+const intIn = (v, lo, hi, d) => { const n = Number(v); return Number.isInteger(n) && n >= lo && n <= hi ? n : d; };
+
+function dayKey(d = new Date()){ return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+const today = () => dayKey();
+function parseDate(s){ return new Date(s + 'T12:00:00'); }
+function addDays(s, n){ const d = parseDate(s); d.setDate(d.getDate() + n); return dayKey(d); }
+function weekStart(s){ const d = parseDate(s); return addDays(s, -((d.getDay() + 6) % 7)); }
+function weekDates(s){ const a = weekStart(s); return Array.from({length: 7}, (_, i) => addDays(a, i)); }
+const WD = ['일','월','화','수','목','금','토'];
+function pretty(s){ const d = parseDate(s); return `${d.getMonth() + 1}월 ${d.getDate()}일 (${WD[d.getDay()]})`; }
+function short(s){ const d = parseDate(s); return `${d.getMonth() + 1}/${d.getDate()}(${WD[d.getDay()]})`; }
+
+/* ---------- 기본 데이터 ---------- */
+function makeDefaults(){
+  const P = [['eum','음이','🌷','child'],['dung','둥이','🐻','child'],['third','셋째','🐰','child'],['mom','엄마','🌼','parent'],['dad','아빠','🌳','parent']];
+  const H = {eum:[['독서 20분',10],['스스로 공부하기',10],['책상·가방 정리',5]], dung:[['독서 20분',10],['소리 내어 책 읽기',5],['내 물건 정리',5]], third:[['책 읽기',10],['내 물건 정리',5]], mom:[['나를 위한 독서 10분',10],['가족과 대화하기',5]], dad:[['가족과 대화하기',5],['운동 또는 스트레칭',10]]};
+  const s = {version:2, profiles:{}, habits:{}, goals:{}, rules:{}, bonus:5, rate:10, pinHash:'', records:{}, ledger:{}};
+  P.forEach(([id, name, avatar, role], i) => {
+    s.profiles[id] = {name, avatar, role, order:i};
+    s.habits[id] = {};
+    H[id].forEach(([text, points], j) => s.habits[id][id + 'h' + j] = {text, points, order:j});
+  });
+  RECOMMENDED_RULES.slice(0, 4).forEach((text, i) => s.rules['r' + (i + 1)] = {text, order:i});
+  return s;
+}
+function normalize(s){
+  s = s && typeof s === 'object' ? s : {};
+  for (const k of ['profiles','habits','goals','rules','records','ledger']) if (!s[k] || typeof s[k] !== 'object') s[k] = {};
+  s.version = 2;
+  s.bonus = intIn(s.bonus, 0, 100, 5);
+  s.rate = intIn(s.rate, 0, 100000, 10);
+  s.pinHash = typeof s.pinHash === 'string' ? s.pinHash : '';
+  for (const [id, p] of Object.entries(s.profiles)) {
+    if (!p || typeof p !== 'object') { delete s.profiles[id]; continue; }
+    p.name = String(p.name ?? id); p.avatar = String(p.avatar ?? '🌱'); p.role = p.role === 'parent' ? 'parent' : 'child';
+  }
+  if (!Object.keys(s.profiles).length) { const d = makeDefaults(); s.profiles = d.profiles; s.habits = {...d.habits, ...s.habits}; }
+  return s;
+}
+function keysOK(x){ return !(x && typeof x === 'object') || Object.entries(x).every(([k, v]) => !/[.#$\[\]\/]/.test(k) && keysOK(v)); }
+function validV2(o){ return o && o.version === 2 && o.profiles && typeof o.profiles === 'object' && Object.values(o.profiles).length > 0 && Object.values(o.profiles).every(p => p && typeof p.name === 'string' && typeof p.avatar === 'string' && ['child','parent'].includes(p.role)) && keysOK(o); }
+// 예전(v1, 기기 저장) 기록 → 새 형식. 예전 체크는 '승인됨'으로, 적립금 비율은 0원으로 옮겨요.
+function fromV1(o){
+  if (!o || o.version !== 1 || !Array.isArray(o.profiles) || !o.profiles.length) return null;
+  const s = makeDefaults(); s.profiles = {}; s.habits = {}; s.goals = {}; s.records = {};
+  s.rules = toObj(Array.isArray(o.rules) ? o.rules : []);
+  o.profiles.forEach((p, i) => { if (!p || typeof p.id !== 'string') return; s.profiles[p.id] = {name:String(p.name || p.id), avatar:String(p.avatar || '🌱'), role:p.role === 'parent' ? 'parent' : 'child', order:i}; s.habits[p.id] = toObj(Array.isArray(o.habits?.[p.id]) ? o.habits[p.id] : []); });
+  for (const [pid, g] of Object.entries(o.goals || {})) if (g && typeof g.id === 'string') s.goals[pid] = {id:g.id, text:String(g.text || ''), target:intIn(g.target, 1, 7, 5), points:intIn(g.points, 0, 100, 0)};
+  s.bonus = intIn(o.bonus, 0, 100, 5);
+  for (const [pid, recs] of Object.entries(o.records || {})) {
+    s.records[pid] = {};
+    for (const [d, r] of Object.entries(recs || {})) {
+      if (!r || !/^\d{4}-\d\d-\d\d$/.test(d)) continue;
+      const checked = {}; for (const [k, v] of Object.entries(r.checked || {})) if (v) checked[k] = {s:'approved', at:0};
+      s.records[pid][d] = {habits:toObj(Array.isArray(r.habits) ? r.habits : []), checked, bonus:intIn(r.bonus, 0, 100, 0), rate:0, goal:r.goal || null, goalDone:r.goalDone ? {s:'approved', at:0} : null, rules:r.rules || {}, reflection:String(r.reflection || ''), reading:String(r.reading || '')};
+    }
+  }
+  return keysOK(s) ? s : null;
+}
+
+/* ---------- 상태 ---------- */
+let state = null, screen = 'loading', mode = 'local', errMsg = '', toastTimer;
+let tab = 'today', selected = lsGet(LS.sel) || 'eum', editProfile = null;
+let month = today().slice(0, 7), historyDate = today();
+let fb = null, auth = null, rootRef = null, user = null, connected = false, unsubData = null, seeded = false, embeddedCfg = !!FIREBASE_CONFIG;
+let unlockedAt = 0, lastAct = 0, pin = null, pinFails = 0, pinLockUntil = 0;
+const dirty = new Set();
+const remembered = () => lsGet(LS.parent) === '1';
+const parentOK = () => remembered() || (unlockedAt > 0 && Date.now() - lastAct < LOCK_MS);
+if (remembered()) tab = 'parent';
+
+const profiles = () => list(state.profiles);
+const profile = id => { const p = state.profiles[id]; return p ? {...p, id} : null; };
+const isChild = id => state.profiles[id]?.role === 'child';
+const kids = () => profiles().filter(p => p.role === 'child');
+const habitsOf = pid => list(state.habits[pid]);
+const record = (pid, d) => state.records?.[pid]?.[d] || null;
+const hs = r => list(r?.habits);
+const rateOf = r => Number(r?.rate ?? state.rate) || 0;
+function fixSelected(){
+  if (!state.profiles[selected]) selected = profiles()[0].id;
+  if (!editProfile || !state.profiles[editProfile]) editProfile = selected;
+}
+
+/* ---------- 점수 · 적립금 계산 (부모가 승인한 것만) ---------- */
+function base(r){
+  if (!r) return 0; const H = hs(r), c = r.checked || {};
+  const n = sum(H.filter(h => c[h.id]?.s === 'approved'), h => h.points);
+  return n + (H.length && H.every(h => c[h.id]?.s === 'approved') ? (+r.bonus || 0) : 0);
+}
+function pendingPts(r){
+  if (!r) return 0; const H = hs(r), c = r.checked || {};
+  const n = sum(H.filter(h => c[h.id]?.s === 'pending'), h => h.points);
+  const all = H.length && H.every(h => ['pending','approved'].includes(c[h.id]?.s)), allAp = H.length && H.every(h => c[h.id]?.s === 'approved');
+  return n + (all && !allAp ? (+r.bonus || 0) : 0);
+}
+function goalAwards(pid){
+  const recs = state.records[pid] || {}, groups = {};
+  for (const d of Object.keys(recs).sort()) {
+    const r = recs[d]; if (!r?.goal || r.goalDone?.s !== 'approved') continue;
+    const g = groups[weekStart(d) + '|' + r.goal.id] ??= {count:0, goal:r.goal};
+    g.count++; if (g.count === +g.goal.target) { g.awardDate = d; g.rate = rateOf(r); }
+  }
+  return Object.values(groups).filter(g => g.awardDate);
+}
+function dailyPoints(pid, d){ return base(record(pid, d)) + sum(goalAwards(pid).filter(g => g.awardDate === d), g => g.goal.points); }
+function totalPoints(pid){ return sum(Object.values(state.records[pid] || {}), base) + sum(goalAwards(pid), g => g.goal.points); }
+function earnedIn(pid, prefix = ''){
+  if (!isChild(pid)) return 0;
+  const recs = Object.entries(state.records[pid] || {}).filter(([d]) => d.startsWith(prefix));
+  return sum(recs, ([, r]) => base(r) * rateOf(r)) + sum(goalAwards(pid).filter(g => g.awardDate.startsWith(prefix)), g => (+g.goal.points || 0) * g.rate);
+}
+function dailyWon(pid, d){ return earnedIn(pid, d); }
+function pendingWon(pid){ return isChild(pid) ? sum(Object.values(state.records[pid] || {}), r => pendingPts(r) * rateOf(r)) : 0; }
+function ledgerOf(pid){ return list(state.ledger).filter(x => !pid || x.pid === pid).sort((a, b) => (b.at || 0) - (a.at || 0)); }
+function balance(pid){ const L = ledgerOf(pid); return earnedIn(pid) + sum(L.filter(x => x.type === 'add'), x => x.amount) - sum(L.filter(x => x.type === 'pay'), x => x.amount); }
+function pendingItems(){
+  const out = [];
+  for (const p of kids()) for (const [d, r] of Object.entries(state.records[p.id] || {})) {
+    for (const h of hs(r)) if (r.checked?.[h.id]?.s === 'pending') out.push({pid:p.id, d, kind:'h', id:h.id, text:h.text, points:+h.points || 0, rate:rateOf(r)});
+    if (r.goal && r.goalDone?.s === 'pending') out.push({pid:p.id, d, kind:'g', id:'goal', text:'🎯 ' + r.goal.text, points:0, rate:rateOf(r)});
+  }
+  return out.sort((a, b) => b.d.localeCompare(a.d));
+}
+const itemKey = x => `${x.pid}|${x.d}|${x.kind}|${x.id}`;
+function itemPath(k){ const [pid, d, kind, id] = k.split('|'); return kind === 'g' ? `records/${pid}/${d}/goalDone` : `records/${pid}/${d}/checked/${id}`; }
+const stageOf = t => t >= 300 ? ['🌳','큰나무'] : t >= 150 ? ['🪴','꿈나무'] : t >= 50 ? ['🌿','어린잎'] : ['🌱','새싹'];
+
+/* ---------- 저장 (이 기기 또는 Firebase) ---------- */
+function setPath(obj, path, val){
+  const ks = path.split('/'); let o = obj;
+  for (const k of ks.slice(0, -1)) { if (!o[k] || typeof o[k] !== 'object') o[k] = {}; o = o[k]; }
+  const last = ks[ks.length - 1];
+  if (val === null) delete o[last]; else o[last] = val;
+}
+function put(updates, doRender = true){
+  const u = {};
+  for (const [k, v] of Object.entries(updates)) { u[k] = v === undefined ? null : clone(v); setPath(state, k, clone(u[k])); }
+  if (mode === 'cloud') fb.update(rootRef, u).catch(e => toast('클라우드에 저장하지 못했어요 (' + (e.code || e.message) + ')'));
+  else saveLocal();
+  if (doRender) render();
+}
+function saveLocal(){ if (!lsSet(LS.state, JSON.stringify(state))) toast('기기 저장에 실패했어요. 백업 파일을 내려받아 주세요.'); }
+function replaceAll(data){
+  state = normalize(data); fixSelected();
+  if (mode === 'cloud') fb.set(rootRef, state).catch(e => toast('복원 실패 (' + (e.code || e.message) + ')'));
+  else saveLocal();
+  render();
+}
+function newRecord(pid){ return {habits:clone(state.habits[pid] || {}), checked:{}, bonus:state.bonus, rate:state.rate, goal:state.goals[pid] ? clone(state.goals[pid]) : null, rules:{}, reflection:'', reading:'', created:Date.now()}; }
+function ensure(pid, d){ if (!record(pid, d)) put({[`records/${pid}/${d}`]: newRecord(pid)}, false); return record(pid, d); }
+function syncHabitsUpd(pid){
+  const d = today(), r = record(pid, d); if (!r) return {};
+  const u = {[`records/${pid}/${d}/habits`]: clone(state.habits[pid] || {})};
+  for (const k of Object.keys(r.checked || {})) if (!state.habits[pid]?.[k]) u[`records/${pid}/${d}/checked/${k}`] = null;
+  return u;
+}
+
+/* ---------- 화면 ---------- */
+function toast(msg){ const e = $('toast'); e.textContent = msg; e.classList.remove('hidden'); clearTimeout(toastTimer); toastTimer = setTimeout(() => e.classList.add('hidden'), 2600); }
+function chipHtml(){
+  if (mode === 'local') return '<span class="syncchip" title="이 기기의 브라우저에만 저장돼요">📱 이 기기</span>';
+  return connected ? '<span class="syncchip" title="가족 기기와 실시간 동기화 중">☁️ 동기화</span>' : '<span class="syncchip off" title="연결되면 자동으로 저장돼요">⚠️ 오프라인</span>';
+}
+function renderChip(){ $('sync').innerHTML = screen === 'main' ? chipHtml() : ''; }
+function capture(){
+  const o = {}; for (const id of dirty) { const e = $(id); if (e) o[id] = e.value; }
+  const a = document.activeElement;
+  let focus = null;
+  if (a && a.id && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) { focus = {id:a.id}; try { focus.s = a.selectionStart; focus.e = a.selectionEnd; } catch(e){} }
+  return {o, focus};
+}
+function restore({o, focus}){
+  for (const [id, v] of Object.entries(o)) { const e = $(id); if (e) e.value = v; }
+  if ($('habitEditId')?.value) $('habitSave').textContent = '수정 저장';
+  if ($('ruleEditId')?.value) $('ruleSave').textContent = '수정 저장';
+  if (focus) { const e = $(focus.id); if (e && e !== document.activeElement) { e.focus({preventScroll:true}); try { if (focus.s != null) e.setSelectionRange(focus.s, focus.e); } catch(err){} } }
+}
+function render(){
+  const drafts = capture();
+  renderChip();
+  $('gear').classList.toggle('hidden', screen !== 'main');
+  if (screen !== 'main') { $('profiles').innerHTML = ''; $('nav').innerHTML = ''; $('app').innerHTML = screenView(); renderPin(); return; }
+  fixSelected();
+  if ((tab === 'parent' || tab === 'settings') && !parentOK() && !pin) tab = tab === 'parent' ? 'parent' : 'today';
+  const p = profile(selected), pend = pendingItems().length;
+  $('profiles').innerHTML = profiles().map(q => `<button class="profile ${q.id === selected ? 'selected' : ''}" data-act="profile" data-val="${esc(q.id)}" aria-pressed="${q.id === selected}"><span class="avatar">${esc(q.avatar)}</span><span>${esc(q.name)}</span></button>`).join('');
+  $('nav').innerHTML = [['today','☀️','오늘'],['goals','🎯','목표'],['family','🤝','가족약속'],['history','📅','성장기록'],['parent','👪','부모']].map(([id, e, t]) => `<button class="${tab === id ? 'active' : ''}" data-act="tab" data-val="${id}"><span class="ico">${e}</span>${t}${id === 'parent' && pend ? `<span class="badge">${pend}</span>` : ''}</button>`).join('');
+  $('app').innerHTML = ({today:todayView, goals:goalsView, family:familyView, history:historyView, parent:parentView, settings:settingsView}[tab] || todayView)(p);
+  restore(drafts);
+  renderPin();
+}
+
+function screenView(){
+  if (screen === 'loading') return '<section class="panel center"><div class="heroart">🌱</div><p class="muted" style="margin-top:10px">불러오는 중…</p></section>';
+  if (screen === 'setup') return `<section class="panel setup"><h2>처음 설정하기</h2>
+    <p class="muted" style="margin-top:6px">공용 탭과 부모님 휴대폰이 같은 기록을 보려면 Firebase(구글 무료 데이터 저장소)를 연결해요. 자세한 순서는 함께 드린 <b>설치안내</b> 문서를 봐 주세요.</p>
+    <ol><li>Firebase 프로젝트 만들기 → Google 로그인 켜기</li><li>Realtime Database 만들기 → 보안 규칙에 가족 계정 등록</li><li>웹 앱 추가 → <b>firebaseConfig</b> 값 복사</li></ol>
+    <label for="cfgText">firebaseConfig 붙여넣기</label>
+    <textarea id="cfgText" class="code" rows="8" placeholder='const firebaseConfig = {&#10;  apiKey: "...",&#10;  authDomain: "...",&#10;  databaseURL: "https://...",&#10;  ...&#10;};'></textarea>
+    <div class="formactions"><button class="primary" data-act="saveCfg">연결하기</button><button class="ghost" data-act="useLocal">이 기기에서만 먼저 써 보기</button></div>
+    <p class="note">firebaseConfig는 비밀번호가 아니라 '주소'예요. 실제 보호는 Firebase 보안 규칙(가족 계정만 허용)이 담당해요.</p></section>`;
+  if (screen === 'login') return `<section class="panel center"><div class="heroart">🔐</div><h2 style="margin-top:8px">가족 계정으로 로그인</h2>
+    <p class="muted" style="margin:8px 0 16px">가족 공용 구글 계정으로 한 번만 로그인하면<br>이 기기에서 계속 유지돼요.</p>
+    <button class="primary" data-act="login">G&nbsp; 구글 계정으로 로그인</button>
+    ${embeddedCfg ? '' : '<div class="formactions" style="justify-content:center"><button class="ghost small" data-act="resetCfg">연결 설정 다시 하기</button></div>'}</section>`;
+  if (screen === 'denied') return `<section class="panel center"><div class="heroart">🚫</div><h2 style="margin-top:8px">접근 권한이 없는 계정이에요</h2>
+    <p class="muted" style="margin:8px 0 16px">${esc(user?.email || '')} 계정은 등록되어 있지 않아요.<br>Firebase 보안 규칙에 넣은 가족 공용 계정으로 로그인해 주세요.</p>
+    <button class="primary" data-act="logout">다른 계정으로 로그인</button></section>`;
+  return `<section class="panel center"><div class="heroart">⚠️</div><h2 style="margin-top:8px">연결하지 못했어요</h2><p class="muted" style="margin:8px 0 16px">${esc(errMsg)}</p>
+    <div class="formactions" style="justify-content:center"><button class="primary" data-act="reload">다시 시도</button>${embeddedCfg ? '' : '<button class="ghost" data-act="resetCfg">연결 설정 다시 하기</button>'}</div></section>`;
+}
+
+function taskRow(h, s, child, wr){
+  const label = {pending:'확인 대기', rejected:'다시 확인해요', approved:child ? '적립 완료' : ''}[s] || '';
+  const tick = {pending:'⏳', rejected:'↺'}[s] || '✓';
+  return `<div class="task ${s || ''}"><button class="taskmain" data-act="habit" data-val="${esc(h.id)}" aria-pressed="${!!s}"><span class="tick">${tick}</span><span class="tasktext">${esc(h.text)}</span>${label ? `<span class="stchip ${s}">${label}</span>` : ''}</button><span class="taskright"><span class="point">+${num(h.points)}점</span>${child && wr ? `<span class="won">${won(h.points * wr)}</span>` : ''}</span></div>`;
+}
+function todayView(p){
+  const d = today(), r = record(p.id, d), child = isChild(p.id), H = r ? hs(r) : habitsOf(p.id), c = r?.checked || {};
+  const sub = H.filter(h => ['pending','approved'].includes(c[h.id]?.s)).length;
+  const rate = H.length ? Math.round(sub / H.length * 100) : 0, total = totalPoints(p.id), stage = stageOf(total), wr = r ? rateOf(r) : state.rate;
+  const stats = child ? [['오늘 달성률', rate + '%', ''], ['내 적립금', won(balance(p.id)), 'money'], ['누적 성장점', num(total), '']] : [['오늘 달성률', rate + '%', ''], ['오늘 성장점', '+' + num(dailyPoints(p.id, d)), ''], ['누적 성장점', num(total), '']];
+  const pw = pendingWon(p.id);
+  return `<section class="hero"><div><div class="muted">${pretty(d)} · 오늘의 성장</div><h2>${esc(p.name)}, 오늘도 한 뼘!</h2><p>작은 약속 하나가 멋진 나를 만들어요.</p></div><div class="heroart">${stage[0]}<small>${stage[1]}</small></div></section>
+  <div class="stats">${stats.map(([k, v, cl]) => `<div class="stat ${cl}"><small>${k}</small><div class="num">${v}</div></div>`).join('')}</div>
+  ${pw > 0 ? `<div class="note" style="margin:-4px 0 15px">⏳ 부모님 확인을 기다리는 적립금 <strong>+${won(pw)}</strong></div>` : ''}
+  <section class="panel"><div class="panelhead"><h2>오늘의 습관</h2><span class="chip">${sub} / ${H.length} 완료</span></div><div class="progress"><i style="width:${rate}%"></i></div>
+  ${H.length ? H.map(h => taskRow(h, c[h.id]?.s, child, wr)).join('') : '<div class="empty">설정에서 나만의 습관을 추가해 보세요.</div>'}
+  <div class="note">${H.length && sub === H.length ? '🎉 모두 실천했어요! 보너스 ' : '✨ 하루 습관을 모두 실천하면 보너스 '}<strong>+${r?.bonus ?? state.bonus}점</strong>${child ? ' · 부모님이 모두 확인하면 적립돼요.' : ''}</div>
+  ${child ? '<p class="muted" style="margin-top:10px">🙌 정직하게 체크해요. 부모님이 확인하면 적립금이 쌓여요.</p>' : ''}</section>
+  <div class="cols"><section class="panel"><div class="panelhead"><h3>🎯 이번 주 나의 목표</h3><button class="small ghost" data-act="tab" data-val="goals">목표 보기</button></div>${goalContent(p, true)}</section>
+  <section class="panel"><h3>📚 오늘의 독서 한 줄</h3><label for="reading">책 제목, 읽은 쪽수 또는 느낀 점</label><textarea id="reading" rows="3" placeholder="오늘 읽은 책은…">${esc(r?.reading || '')}</textarea><div class="formactions"><button class="primary small" data-act="reading">기록 저장</button></div></section></div>`;
+}
+function goalContent(p, compact = false){
+  const d = today(), r = record(p.id, d), g = r?.goal || state.goals[p.id];
+  if (!g) return `<p class="muted">아직 목표가 없어요. 스스로 하고 싶은 목표를 정해 봐요.</p>${compact ? '' : '<div class="note">예: 독서 20분을 이번 주 5일 실천하기</div>'}`;
+  const child = isChild(p.id), wr = r ? rateOf(r) : state.rate;
+  const marks = weekDates(d).map(x => { const q = record(p.id, x); return q?.goal?.id === g.id ? (q.goalDone?.s || '') : ''; });
+  const n = marks.filter(m => m === 'approved').length, pn = marks.filter(m => m === 'pending').length, s = r?.goal?.id === g.id ? r?.goalDone?.s : null;
+  const btn = s === 'approved' ? `<button class="ghost" data-act="goalDone">✓ 오늘 실천 완료${child ? '' : ' · 취소'}</button>`
+    : s === 'pending' ? '<button class="ghost" data-act="goalDone">⏳ 부모님 확인 대기 · 취소</button>'
+    : s === 'rejected' ? '<button class="primary" data-act="goalDone">↺ 다시 확인 요청하기</button>'
+    : '<button class="primary" data-act="goalDone">오늘 목표 실천했어요!</button>';
+  return `<h3>${esc(g.text)}</h3><div class="row" style="margin-top:8px"><small>주 ${g.target}일 목표 · 달성 보너스 +${g.points}점${child && wr ? ` (${won(g.points * wr)})` : ''}</small><strong>${n}/${g.target}일${pn ? ` <small>+${pn} 대기</small>` : ''}</strong></div>
+  <div class="weekdots">${marks.map((m, i) => `<div class="weekdot ${m === 'approved' ? 'filled' : m === 'pending' ? 'pend' : ''}">${days[i]}<br>${m === 'approved' ? '✓' : m === 'pending' ? '⏳' : m === 'rejected' ? '↺' : '·'}</div>`).join('')}</div>${btn}
+  ${n >= g.target ? '<div class="note">🎉 이번 주 목표 달성! 가산점이 적립되었어요.</div>' : ''}`;
+}
+function goalsView(p){
+  const g = state.goals[p.id];
+  return `<section class="panel"><div class="panelhead"><h2>내가 정하는 성장 목표</h2><span class="chip">${esc(p.name)}</span></div><p class="muted">일주일에 며칠 실천할지 정하고, 실천한 날 체크해요.${isChild(p.id) ? ' 부모님이 확인한 날만 세어져요.' : ''}</p><div style="margin-top:18px">${goalContent(p)}</div></section>
+  <section class="panel"><h3>${g ? '새 목표로 바꾸기' : '새 목표 만들기'}</h3><label for="goalText">내가 해 보고 싶은 것</label><input id="goalText" maxlength="80" placeholder="예: 줄넘기 100개" value="${esc(g?.text || '')}">
+  <div class="fieldrow"><div><label for="goalTarget">일주일 목표 일수</label><select id="goalTarget">${[1,2,3,4,5,6,7].map(n => `<option ${n === (g?.target || 5) ? 'selected' : ''} value="${n}">${n}일</option>`).join('')}</select></div><div><label for="goalPoints">가산점</label><input id="goalPoints" type="number" min="0" max="100" value="${g?.points ?? 30}"></div></div>
+  <div class="formactions"><button class="primary" data-act="saveGoal">목표 저장</button>${g ? '<button class="danger" data-act="removeGoal">목표 종료</button>' : ''}</div>
+  <p class="note">목표를 바꾸면 기존 실천 기록은 보관되고, 새 목표의 진행 횟수는 다시 시작돼요. 가산점은 주간 목표를 달성했을 때 한 번만 적립돼요.</p></section>`;
+}
+function familyView(p){
+  const d = today(), r = record(p.id, d), rules = list(state.rules);
+  return `<section class="hero"><div><div class="muted">아이도 어른도 함께</div><h2>우리 가족의 약속</h2><p>잘 지키면 서로 칭찬하고, 어려웠다면 다시 해 봐요.</p></div><div class="heroart">🤝</div></section>
+  <section class="panel"><div class="panelhead"><h2>${esc(p.name)}의 오늘 돌아보기</h2><span class="chip">${pretty(d)}</span></div>
+  ${rules.map(a => { const v = r?.rules?.[a.id]; return `<div class="rule"><div class="row"><strong>${esc(a.text)}</strong><div class="rulebuttons"><button class="${v?.status === 'yes' ? 'yes' : 'ghost'}" data-act="rule" data-val="${esc(a.id)}" data-status="yes">✓ 지켰어요</button><button class="${v?.status === 'retry' ? 'retry' : 'ghost'}" data-act="rule" data-val="${esc(a.id)}" data-status="retry">다시 도전</button></div></div></div>`; }).join('')}
+  <label for="reflection">내일은 이렇게 해 볼래요 / 서로에게 하고 싶은 말</label><textarea id="reflection" rows="3" placeholder="오늘의 마음을 적어 봐요.">${esc(r?.reflection || '')}</textarea>
+  <div class="formactions"><button class="primary small" data-act="reflection">마음 기록 저장</button></div>
+  <div class="note">가족 약속에는 벌점이나 용돈 차감이 없어요. 솔직하게 돌아보고 고치는 것이 목표예요.</div></section>
+  <section class="panel"><h3>오늘 우리 가족의 약속 기록</h3>${profiles().map(q => { const a = record(q.id, d), yes = rules.filter(x => a?.rules?.[x.id]?.status === 'yes').length, retry = rules.filter(x => a?.rules?.[x.id]?.status === 'retry').length; return `<div class="listrow"><div>${esc(q.avatar)} ${esc(q.name)}</div><small>${yes}개 지킴 · ${retry}개 다시 도전 · ${rules.length - yes - retry}개 미기록</small></div>`; }).join('')}</section>`;
+}
+function historyView(p){
+  const [y, m] = month.split('-').map(Number), first = new Date(y, m - 1, 1), pad = (first.getDay() + 6) % 7, last = new Date(y, m, 0).getDate();
+  const all = state.records[p.id] || {}, child = isChild(p.id), monthPts = sum(Object.keys(all).filter(d => d.startsWith(month)), d => dailyPoints(p.id, d));
+  const r = record(p.id, historyDate), canAct = child && parentOK();
+  const st = s => ({approved:'✓', pending:'⏳', rejected:'↺'}[s] || '○');
+  const act = (kind, id, s) => !canAct || !s ? '' : s === 'approved' ? `<button class="small ghost" data-act="unapprove" data-val="${esc(itemKey({pid:p.id, d:historyDate, kind, id}))}">승인 취소</button>` : `<button class="small" style="background:#dcebd8;color:#315d43" data-act="approve" data-val="${esc(itemKey({pid:p.id, d:historyDate, kind, id}))}">승인</button>`;
+  return `<section class="panel"><div class="panelhead"><h2>${esc(p.name)}의 성장 달력</h2><span class="chip">${num(monthPts)}점${child ? ' · ' + won(earnedIn(p.id, month)) : ''} / 월</span></div>
+  <div class="row"><button class="ghost small" data-act="month" data-val="-1" aria-label="이전 달">‹</button><strong>${y}년 ${m}월</strong><button class="ghost small" data-act="month" data-val="1" aria-label="다음 달">›</button></div>
+  <div class="daygrid">${days.map(x => `<small style="text-align:center">${x}</small>`).join('')}${Array.from({length: pad}, () => '<div class="day blank"></div>').join('')}${Array.from({length: last}, (_, i) => { const d = month + '-' + String(i + 1).padStart(2, '0'), a = all[d], n = dailyPoints(p.id, d), pd = a && (pendingPts(a) > 0 || a.goalDone?.s === 'pending'); return `<button class="day ${a ? 'has' : ''} ${d === historyDate ? 'selected' : ''} ${d === today() ? 'today' : ''}" data-act="historyDate" data-val="${d}">${i + 1}<small>${a ? (n ? '+' + n + '점' : '기록') : '·'}${pd ? ' ⏳' : ''}</small></button>`; }).join('')}</div></section>
+  <section class="panel"><div class="panelhead"><h3>${pretty(historyDate)} 기록</h3><span class="chip">+${dailyPoints(p.id, historyDate)}점${child ? ' · ' + won(dailyWon(p.id, historyDate)) : ''}</span></div>
+  ${r ? `<div>${hs(r).map(h => { const s = r.checked?.[h.id]?.s; return `<div class="listrow"><div>${st(s)} ${esc(h.text)}</div><small>${s === 'approved' ? '+' + h.points + '점' : s === 'pending' ? '확인 대기' : s === 'rejected' ? '다시 확인' : '미완료'}</small>${act('h', h.id, s)}</div>`; }).join('')}
+  ${r.goalDone ? `<div class="listrow"><div>${st(r.goalDone.s)} 🎯 ${esc(r.goal?.text || '목표')} 실천</div><small>${r.goalDone.s === 'approved' ? '확인됨' : r.goalDone.s === 'pending' ? '확인 대기' : '다시 확인'}</small>${act('g', 'goal', r.goalDone.s)}</div>` : ''}
+  ${r.reading ? `<p style="margin-top:10px">📚 ${esc(r.reading)}</p>` : ''}
+  ${Object.values(r.rules || {}).length ? `<p style="margin-top:10px">🤝 가족 약속: ${Object.values(r.rules).filter(x => x.status === 'yes').length}개 지킴, ${Object.values(r.rules).filter(x => x.status === 'retry').length}개 다시 도전</p>` : ''}
+  ${r.reflection ? `<p style="margin-top:10px">💬 ${esc(r.reflection)}</p>` : ''}</div>` : '<div class="empty">아직 기록이 없는 날이에요.</div>'}
+  ${child && !parentOK() && r ? '<p class="muted" style="margin-top:10px">부모 화면에서 PIN을 입력하면 여기서도 승인하거나 취소할 수 있어요.</p>' : ''}</section>`;
+}
+function parentView(){
+  if (!parentOK()) return `<section class="panel center"><div class="heroart">🔒</div><h2 style="margin-top:8px">부모 화면은 잠겨 있어요</h2><p class="muted" style="margin:8px 0 16px">PIN을 입력하면 승인·지급을 관리할 수 있어요.</p><button class="primary" data-act="tab" data-val="parent">PIN 입력</button></section>`;
+  const P = pendingItems(), K = kids(), d = today(), ym = d.slice(0, 7), L = ledgerOf();
+  return `<section class="hero"><div><div class="muted">${pretty(d)}</div><h2>부모 화면</h2><p>아이들의 정직한 체크를 확인하고 칭찬해 주세요.</p></div><div class="heroart">👪<small><button class="small ghost" data-act="lock">🔒 잠그기</button></small></div></section>
+  <section class="panel"><div class="panelhead"><h2>✅ 승인 대기 <span class="pill">${P.length}건</span></h2>${P.length > 1 ? '<button class="primary small" data-act="approveAll">모두 승인</button>' : ''}</div>
+  ${P.length ? K.map(k => { const items = P.filter(x => x.pid === k.id); if (!items.length) return ''; return `<div class="pendgroup"><h4>${esc(k.avatar)} ${esc(k.name)} <small>· +${won(sum(items, x => x.points * x.rate))}</small></h4>${items.map(x => `<div class="pendrow"><div><div>${esc(x.text)}</div><small>${short(x.d)} · ${x.kind === 'g' ? '주간 목표 실천' : `+${x.points}점 · ${won(x.points * x.rate)}`}</small></div><div class="rulebuttons"><button class="yes" data-act="approve" data-val="${esc(itemKey(x))}">승인</button><button class="retry" data-act="reject" data-val="${esc(itemKey(x))}">다시 확인</button></div></div>`).join('')}</div>`; }).join('') : '<div class="empty">확인할 항목이 없어요 🎉</div>'}
+  <p class="note">'다시 확인'은 벌점이 아니에요. 아이와 이야기한 뒤 아이가 다시 체크하면 또 확인할 수 있어요. 하루 습관을 모두 승인하면 보너스(+${state.bonus}점)가 자동으로 더해져요.</p></section>
+  <section class="panel"><div class="panelhead"><h2>💰 아이별 적립금</h2><span class="chip">1점 = ${num(state.rate)}원</span></div><div class="kidcards">
+  ${K.map(k => { const r = record(k.id, d), H = r ? hs(r) : habitsOf(k.id), sub = H.filter(h => ['pending','approved'].includes(r?.checked?.[h.id]?.s)).length; return `<div class="kidcard"><div class="row"><strong>${esc(k.avatar)} ${esc(k.name)}</strong><button class="small ghost" data-act="viewChild" data-val="${esc(k.id)}">기록 보기</button></div><small>남은 적립금</small><div class="num">${won(balance(k.id))}</div><small>이번 달 적립 +${won(earnedIn(k.id, ym))} · 대기 +${won(pendingWon(k.id))}</small><div class="progress"><i style="width:${H.length ? Math.round(sub / H.length * 100) : 0}%"></i></div><small>오늘 습관 ${sub}/${H.length} · 누적 ${num(totalPoints(k.id))}점</small></div>`; }).join('') || '<div class="empty">아이 프로필이 없어요.</div>'}</div></section>
+  <section class="panel"><h3>적립금 지급 · 추가 기록</h3>
+  <div class="fieldrow pay"><div><label for="payPid">누구</label><select id="payPid">${K.map(k => `<option value="${esc(k.id)}">${esc(k.avatar)} ${esc(k.name)}</option>`).join('')}</select></div><div><label for="payType">종류</label><select id="payType"><option value="pay">지급·사용 (− 차감)</option><option value="add">칭찬 추가 적립 (+)</option></select></div></div>
+  <div class="fieldrow pay"><div><label for="payAmount">금액(원)</label><input id="payAmount" type="number" min="1" step="100" inputmode="numeric" placeholder="예: 3000"></div><div><label for="payMemo">메모</label><input id="payMemo" maxlength="60" placeholder="예: 용돈 지급, 책 구매"></div></div>
+  <div class="formactions"><button class="primary" data-act="payout">기록하기</button></div>
+  <p class="muted" style="margin-top:10px">앱은 금액만 기록해요. 실제 돈은 직접 전해 주세요.</p></section>
+  <section class="panel"><h3>최근 지급·추가 내역</h3>${L.length ? L.slice(0, 30).map(x => { const k = profile(x.pid); return `<div class="listrow"><div>${esc(k?.avatar || '')} ${esc(k?.name || '(삭제됨)')} · ${esc(x.memo || (x.type === 'pay' ? '지급' : '추가 적립'))}<br><small>${x.date ? short(x.date) : ''}</small></div><span class="${x.type === 'pay' ? 'minus' : 'plus'}">${x.type === 'pay' ? '−' : '+'}${won(x.amount)}</span><button class="small ghost" data-act="delLedger" data-val="${esc(x.id)}" aria-label="삭제">✕</button></div>`; }).join('') : '<div class="empty">아직 기록이 없어요.</div>'}</section>
+  <div class="formactions" style="justify-content:center;margin-bottom:10px"><button class="ghost" data-act="tab" data-val="settings">⚙ 습관·점수·약속 설정</button></div>`;
+}
+function settingsView(){
+  const p = profile(editProfile) || profile(selected), rules = list(state.rules), have = new Set(rules.map(r => r.text)), recs = RECOMMENDED_RULES.filter(t => !have.has(t));
+  const oldData = lsGet(LS.old);
+  return `<section class="panel"><div class="panelhead"><h2>프로필과 습관 설정</h2><span class="chip">가족 설정</span></div>
+  <div class="switches">${profiles().map(q => `<button class="small ${q.id === p.id ? 'active' : ''}" data-act="editProfile" data-val="${esc(q.id)}">${esc(q.avatar)} ${esc(q.name)}</button>`).join('')}</div>
+  <div class="fieldrow"><div><label for="profileName">이름 또는 별명</label><input id="profileName" maxlength="20" value="${esc(p.name)}"></div><div><label for="profileAvatar">캐릭터</label><select id="profileAvatar">${[...new Set([p.avatar,'🌷','🐻','🐰','🌼','🌳','🐱','🦊','🐼','🦁','🐶','🐧','🦖','🌻','⭐','🍀'])].map(a => `<option ${a === p.avatar ? 'selected' : ''}>${esc(a)}</option>`).join('')}</select></div></div>
+  <div class="formactions"><button class="primary small" data-act="saveProfile">프로필 저장</button></div>
+  <div style="margin-top:22px"><h3>${esc(p.name)}의 매일 습관</h3>${habitsOf(p.id).map(h => `<div class="listrow"><div>${esc(h.text)} <small>+${h.points}점${isChild(p.id) && state.rate ? ' · ' + won(h.points * state.rate) : ''}</small></div><button class="small ghost" data-act="editHabit" data-val="${esc(h.id)}">수정</button><button class="small danger" data-act="removeHabit" data-val="${esc(h.id)}">삭제</button></div>`).join('')}
+  <div class="fieldrow"><div><label for="habitText">습관 이름</label><input id="habitText" maxlength="80" placeholder="예: 운동 15분"></div><div><label for="habitPoints">점수</label><input id="habitPoints" type="number" min="0" max="100" value="10"></div></div><input id="habitEditId" type="hidden">
+  <div class="formactions"><button id="habitSave" class="primary small" data-act="addHabit">습관 추가</button></div><p class="muted" style="margin-top:10px">오늘과 이후의 습관에 반영돼요. 지난 날짜의 기록은 그대로예요.</p></div></section>
+  <section class="panel"><h3>점수 · 적립금</h3>
+  <div class="fieldrow pay"><div><label for="bonus">하루 습관 전체 완료 보너스(점)</label><input id="bonus" type="number" min="0" max="100" value="${state.bonus}"></div><div><label for="rate">1점당 적립금(원)</label><input id="rate" type="number" min="0" max="100000" value="${state.rate}"></div></div>
+  <div class="formactions"><button class="primary small" data-act="saveScore">저장</button></div>
+  <p class="muted" style="margin-top:8px">바꾼 값은 오늘부터 적용되고, 지난 날의 적립금은 그대로예요. 적립금은 아이 프로필에만 쌓여요.</p></section>
+  <section class="panel"><h3>가족 약속 관리</h3>${rules.map(a => `<div class="listrow"><div>${esc(a.text)}</div><button class="small ghost" data-act="editRule" data-val="${esc(a.id)}">수정</button><button class="small danger" data-act="removeRule" data-val="${esc(a.id)}">삭제</button></div>`).join('')}
+  <label for="ruleText">가족 모두 지킬 약속</label><input id="ruleText" maxlength="100" placeholder="예: 서로의 이야기를 끝까지 듣기"><input id="ruleEditId" type="hidden">
+  <div class="formactions"><button id="ruleSave" class="primary small" data-act="addRule">약속 추가</button></div>
+  ${recs.length ? `<p class="muted" style="margin-top:12px">추천 약속 (눌러서 추가)</p><div class="recs">${recs.map(t => `<button class="small ghost" data-act="addRec" data-val="${esc(t)}">+ ${esc(t)}</button>`).join('')}</div>` : ''}</section>
+  <section class="panel"><h3>부모 PIN · 이 기기</h3>
+  <p class="muted" style="margin-top:6px">승인, 적립금 지급, 설정은 부모 PIN이 있어야 해요. 공용 탭은 5분 동안 쓰지 않거나 아이 프로필을 누르면 다시 잠겨요.</p>
+  <p style="margin-top:8px">${remembered() ? '📱 이 기기는 <b>부모 기기로 기억</b>되어 PIN 없이 열려요.' : '🔒 이 기기는 매번 PIN을 물어봐요.'}</p>
+  <div class="formactions"><button class="ghost small" data-act="changePin">PIN 바꾸기</button>${remembered() ? '<button class="ghost small" data-act="forgetDevice">이 기기 기억 해제</button>' : '<button class="ghost small" data-act="rememberDevice">이 기기를 부모 기기로 기억</button>'}</div></section>
+  <section class="panel"><h3>연결 · 백업</h3>
+  ${mode === 'cloud' ? `<p style="margin-top:8px">☁️ Firebase로 가족 기기와 동기화 중 · ${esc(user?.email || '')}</p><div class="formactions"><button class="ghost small" data-act="logout">로그아웃</button>${embeddedCfg ? '' : '<button class="ghost small" data-act="resetCfg">이 기기 연결 해제</button>'}</div>`
+    : `<p style="margin-top:8px">📱 지금은 이 기기의 브라우저에만 저장돼요. 부모님 휴대폰에서 보려면 Firebase를 연결하세요.</p><div class="formactions"><button class="primary small" data-act="connect">Firebase 연결하기</button></div>`}
+  <div class="formactions"><button class="primary" data-act="backup">⬇ 백업 파일 저장</button><button class="ghost" data-act="import">백업 불러오기</button>${oldData ? '<button class="ghost" data-act="importOld">이전 버전 기록 가져오기</button>' : ''}</div>
+  <p class="note">정기적으로 백업 파일을 저장해 두면 안심이에요. 이전 버전 기록을 가져오면 점수는 그대로 옮겨지고, 적립금은 0원에서 시작해요.</p></section>`;
+}
+
+/* ---------- 부모 PIN ---------- */
+async function hashPin(p){
+  const t = 'one-span|' + p;
+  if (globalThis.crypto?.subtle) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+  let h = 0; for (const c of t) h = (h * 31 + c.charCodeAt(0)) | 0; return 'x' + h;
+}
+function openPin(stage){ return new Promise(res => { pin = {stage: stage || (state.pinHash ? 'verify' : 'new'), buf:'', first:'', msg:'', remember:false, resolve:res}; renderPin(); }); }
+async function unlock(){ if (parentOK()) { lastAct = Date.now(); return true; } return openPin(); }
+function renderPin(){
+  const m = $('modal');
+  if (!pin) { m.classList.add('hidden'); m.innerHTML = ''; return; }
+  const t = {verify:['부모 PIN 입력','승인·지급·설정은 부모님만 할 수 있어요.'], new:['새 부모 PIN 정하기','숫자 4자리를 정해 주세요.'], confirm:['한 번 더 입력','같은 PIN을 다시 눌러 주세요.']}[pin.stage];
+  m.innerHTML = `<div class="pinbox" role="dialog" aria-modal="true" aria-label="${t[0]}"><h3>${t[0]}</h3><p class="muted">${t[1]}</p><div class="pindots">${[0,1,2,3].map(i => `<i class="${i < pin.buf.length ? 'on' : ''}"></i>`).join('')}</div><div class="pinmsg">${esc(pin.msg)}</div>
+  <div class="keypad">${[1,2,3,4,5,6,7,8,9].map(n => `<button data-act="pinKey" data-val="${n}">${n}</button>`).join('')}<button class="fn" data-act="pinKey" data-val="cancel">취소</button><button data-act="pinKey" data-val="0">0</button><button class="fn" data-act="pinKey" data-val="del" aria-label="지우기">⌫</button></div>
+  ${pin.stage !== 'confirm' && !remembered() ? `<label class="checkline"><input type="checkbox" data-act="pinRemember" ${pin.remember ? 'checked' : ''}> 이 기기 기억하기 (부모님 휴대폰만)</label>` : ''}</div>`;
+  m.classList.remove('hidden');
+}
+async function pinKey(k){
+  if (!pin) return;
+  if (k === 'cancel') { const r = pin.resolve; pin = null; render(); r(false); return; }
+  if (Date.now() < pinLockUntil) { pin.msg = `잠시 후 다시 시도해 주세요 (${Math.ceil((pinLockUntil - Date.now()) / 1000)}초)`; pin.buf = ''; renderPin(); return; }
+  if (k === 'del') { pin.buf = pin.buf.slice(0, -1); renderPin(); return; }
+  if (pin.buf.length >= 4) return;
+  pin.buf += k; pin.msg = ''; renderPin();
+  if (pin.buf.length < 4) return;
+  const buf = pin.buf, cur = pin;
+  if (cur.stage === 'verify') {
+    if (await hashPin(buf) === state.pinHash) { pinFails = 0; finishPin(); }
+    else { pinFails++; if (pinFails >= 5) { pinLockUntil = Date.now() + 30000; pinFails = 0; } cur.buf = ''; cur.msg = 'PIN이 맞지 않아요.'; renderPin(); }
+  } else if (cur.stage === 'new') { cur.first = buf; cur.buf = ''; cur.stage = 'confirm'; renderPin(); }
+  else if (buf === cur.first) { put({pinHash: await hashPin(buf)}, false); toast('부모 PIN을 저장했어요.'); finishPin(); }
+  else { cur.stage = 'new'; cur.buf = ''; cur.first = ''; cur.msg = '두 번 입력한 PIN이 달라요. 다시 정해 주세요.'; renderPin(); }
+}
+function finishPin(){ unlockedAt = lastAct = Date.now(); if (pin.remember) lsSet(LS.parent, '1'); const r = pin.resolve; pin = null; render(); r(true); }
+function relock(){ if (remembered()) return; unlockedAt = 0; if (tab === 'parent' || tab === 'settings') { tab = 'today'; } }
+
+/* ---------- 입력값 ---------- */
+const value = id => $(id)?.value.trim() || '';
+function points(id, max = 100){ const s = value(id), n = Number(s); return s !== '' && Number.isInteger(n) && n >= 0 && n <= max ? n : null; }
+const clean = (...ids) => ids.forEach(i => dirty.delete(i));
+document.addEventListener('input', e => { if (e.target.id && e.target.id !== 'cfgText') dirty.add(e.target.id); });
+document.addEventListener('change', e => { if (e.target.id && e.target.tagName === 'SELECT') dirty.add(e.target.id); });
+
+/* ---------- 동작 ---------- */
+const GATED = new Set(['approve','reject','approveAll','unapprove','payout','delLedger','saveProfile','addHabit','editHabit','removeHabit','saveScore','addRule','editRule','removeRule','addRec','changePin','rememberDevice','import','importOld','backup','connect','resetCfg']);
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if (!b || b.disabled) return;
+  handle(b).catch(err => { console.error(err); toast('문제가 생겼어요: ' + err.message); });
+});
+document.addEventListener('keydown', e => {
+  if (!pin) return;
+  if (/^[0-9]$/.test(e.key)) pinKey(e.key); else if (e.key === 'Backspace') pinKey('del'); else if (e.key === 'Escape') pinKey('cancel'); else return;
+  e.preventDefault();
+});
+
+async function handle(b){
+  const a = b.dataset.act, v = b.dataset.val;
+  // 로그인 전 화면
+  if (a === 'pinKey') return pinKey(v);
+  if (a === 'pinRemember') { if (pin) pin.remember = b.checked; return; }
+  if (a === 'saveCfg') {
+    const cfg = parseCfg($('cfgText').value);
+    if (!cfg) return toast('설정값을 읽지 못했어요. firebaseConfig 전체를 붙여넣어 주세요.');
+    if (!cfg.databaseURL) return toast('databaseURL이 없어요. Realtime Database를 먼저 만든 뒤 설정을 다시 복사해 주세요.');
+    lsSet(LS.cfg, JSON.stringify(cfg)); lsDel(LS.mode); location.reload(); return;
+  }
+  if (a === 'useLocal') { lsSet(LS.mode, 'local'); mode = 'local'; loadLocal(); return; }
+  if (a === 'login') return login();
+  if (a === 'reload') return location.reload();
+  if (a === 'logout') { if (fb && auth) await fb.signOut(auth); return; }
+  if (screen !== 'main' && a !== 'resetCfg') return;
+  if (a === 'resetCfg') { if (screen === 'main' && !(await unlock())) return; if (!confirm('이 기기의 Firebase 연결 설정을 지울까요? (클라우드의 기록은 그대로예요)')) return; lsDel(LS.cfg); lsDel(LS.mode); location.reload(); return; }
+
+  if (GATED.has(a) && !(await unlock())) return;
+  if (parentOK()) lastAct = Date.now();
+  const p = profile(selected), d = today();
+
+  switch (a) {
+    case 'profile':
+      selected = v; lsSet(LS.sel, v); editProfile = v; dirty.clear();
+      if (isChild(v)) relock();
+      render(); break;
+    case 'tab':
+      if ((v === 'parent' || v === 'settings') && !(await unlock())) return;
+      tab = v; dirty.clear(); if (v === 'settings') editProfile = selected;
+      render(); window.scrollTo(0, 0); break;
+    case 'habit': {
+      const r = ensure(p.id, d), h = r.habits?.[v]; if (!h) return;
+      const cur = r.checked?.[v]?.s, path = `records/${p.id}/${d}/checked/${v}`;
+      if (!isChild(p.id)) { put({[path]: cur ? null : {s:'approved', at:Date.now()}}); toast(cur ? '체크를 취소했어요.' : '한 뼘 성장했어요! 🌱'); break; }
+      if (cur === 'approved') return toast('부모님이 이미 확인했어요. 바꾸려면 부모님께 말해 주세요.');
+      if (cur === 'pending') { put({[path]: null}); toast('체크를 취소했어요.'); break; }
+      put({[path]: {s:'pending', at:Date.now()}});
+      toast(cur === 'rejected' ? '다시 확인을 부탁했어요.' : '한 뼘 성장했어요! 부모님이 확인하면 적립돼요 🌱'); break;
+    }
+    case 'goalDone': {
+      const r = ensure(p.id, d); if (!r.goal) return toast('먼저 목표를 정해 주세요.');
+      const cur = r.goalDone?.s, path = `records/${p.id}/${d}/goalDone`;
+      if (!isChild(p.id)) { put({[path]: cur ? null : {s:'approved', at:Date.now()}}); toast(cur ? '목표 실천을 취소했어요.' : '목표 실천을 기록했어요!'); break; }
+      if (cur === 'approved') return toast('부모님이 이미 확인했어요.');
+      if (cur === 'pending') { put({[path]: null}); toast('목표 실천을 취소했어요.'); break; }
+      put({[path]: {s:'pending', at:Date.now()}}); toast('목표 실천을 기록했어요! 부모님이 확인해 줄 거예요.'); break;
+    }
+    case 'saveGoal': {
+      const t = value('goalText'), n = points('goalPoints'), target = Number(value('goalTarget'));
+      if (!t || n === null || !(target >= 1 && target <= 7)) return toast('목표 내용과 0~100 사이 점수를 입력해 주세요.');
+      const old = state.goals[p.id];
+      if (old && old.text === t && old.target === target && old.points === n) return toast('이미 같은 목표가 설정되어 있어요.');
+      if (old && !confirm('새 목표로 바꾸면 새 목표의 주간 실천 횟수가 다시 시작돼요. 바꿀까요?')) return;
+      const g = {id:uid(), text:t, target, points:n}, r = record(p.id, d), u = {[`goals/${p.id}`]: g};
+      if (r && !r.goalDone) u[`records/${p.id}/${d}/goal`] = g;
+      clean('goalText','goalPoints','goalTarget'); put(u);
+      toast(r?.goalDone ? '새 목표는 내일부터 적용돼요.' : '새로운 목표가 저장됐어요!'); break;
+    }
+    case 'removeGoal': {
+      if (!confirm('이 목표를 종료할까요? 이전 기록은 보관돼요.')) return;
+      const r = record(p.id, d), u = {[`goals/${p.id}`]: null};
+      if (r && !r.goalDone) u[`records/${p.id}/${d}/goal`] = null;
+      clean('goalText','goalPoints','goalTarget'); put(u); toast('목표를 종료했어요.'); break;
+    }
+    case 'reading': ensure(p.id, d); clean('reading'); put({[`records/${p.id}/${d}/reading`]: value('reading')}); toast('독서 기록을 저장했어요.'); break;
+    case 'reflection': ensure(p.id, d); clean('reflection'); put({[`records/${p.id}/${d}/reflection`]: value('reflection')}); toast('마음 기록을 저장했어요.'); break;
+    case 'rule': {
+      const r = ensure(p.id, d), status = b.dataset.status, rule = state.rules[v]; if (!rule) return;
+      const u = {[`records/${p.id}/${d}/rules/${v}`]: r.rules?.[v]?.status === status ? null : {status, text:rule.text}};
+      if ($('reflection')) { u[`records/${p.id}/${d}/reflection`] = $('reflection').value; clean('reflection'); }
+      put(u); break;
+    }
+    case 'month': { const [y, m] = month.split('-').map(Number); month = dayKey(new Date(y, m - 1 + Number(v), 1, 12)).slice(0, 7); historyDate = month + '-01'; render(); break; }
+    case 'historyDate': historyDate = v; render(); break;
+    case 'viewChild': selected = v; lsSet(LS.sel, v); tab = 'history'; month = d.slice(0, 7); historyDate = d; dirty.clear(); render(); window.scrollTo(0, 0); break;
+    case 'lock': lsDel(LS.parent); unlockedAt = 0; tab = 'today'; render(); toast('부모 화면을 잠갔어요.'); break;
+
+    // 부모: 승인
+    case 'approve': put({[itemPath(v)]: {s:'approved', at:Date.now()}}); toast('승인했어요! 👏'); break;
+    case 'reject': put({[itemPath(v)]: {s:'rejected', at:Date.now()}}); toast('다시 확인으로 표시했어요.'); break;
+    case 'unapprove': if (!confirm('승인을 취소하고 확인 대기로 돌릴까요?')) return; put({[itemPath(v)]: {s:'pending', at:Date.now()}}); break;
+    case 'approveAll': {
+      const P = pendingItems(); if (!P.length) return;
+      if (!confirm(`${P.length}건을 모두 승인할까요?`)) return;
+      const u = {}, now = Date.now(); for (const x of P) u[itemPath(itemKey(x))] = {s:'approved', at:now};
+      put(u); toast(`${P.length}건을 승인했어요! 👏`); break;
+    }
+    case 'payout': {
+      const pid = value('payPid'), type = value('payType'), amount = points('payAmount', 10000000), memo = value('payMemo');
+      if (!isChild(pid)) return toast('아이를 선택해 주세요.');
+      if (!amount) return toast('금액을 1원 이상 입력해 주세요.');
+      if (type === 'pay' && amount > balance(pid) && !confirm(`남은 적립금(${won(balance(pid))})보다 많아요. 그래도 기록할까요?`)) return;
+      clean('payAmount','payMemo');
+      put({[`ledger/${uid()}`]: {pid, type: type === 'add' ? 'add' : 'pay', amount, memo, date:d, at:Date.now()}});
+      toast(type === 'add' ? '추가 적립을 기록했어요.' : '지급을 기록했어요.'); break;
+    }
+    case 'delLedger': if (!confirm('이 내역을 삭제할까요? 적립금이 다시 계산돼요.')) return; put({[`ledger/${v}`]: null}); toast('내역을 삭제했어요.'); break;
+
+    // 부모: 설정
+    case 'editProfile': editProfile = v; dirty.clear(); render(); break;
+    case 'saveProfile': { const n = value('profileName'); if (!n) return toast('이름을 입력해 주세요.'); clean('profileName','profileAvatar'); put({[`profiles/${editProfile}/name`]: n, [`profiles/${editProfile}/avatar`]: value('profileAvatar')}); toast('프로필을 저장했어요.'); break; }
+    case 'editHabit': { const h = state.habits[editProfile]?.[v]; if (!h) return; $('habitText').value = h.text; $('habitPoints').value = h.points; $('habitEditId').value = v; $('habitSave').textContent = '수정 저장'; dirty.add('habitText'); dirty.add('habitPoints'); dirty.add('habitEditId'); $('habitText').focus(); break; }
+    case 'addHabit': {
+      const t = value('habitText'), n = points('habitPoints'), id = value('habitEditId');
+      if (!t || n === null) return toast('습관 이름과 0~100 사이 점수를 입력해 주세요.');
+      const hid = id && state.habits[editProfile]?.[id] ? id : uid();
+      const order = id && state.habits[editProfile]?.[id] ? state.habits[editProfile][id].order : nextOrder(state.habits[editProfile]);
+      clean('habitText','habitPoints','habitEditId');
+      put({[`habits/${editProfile}/${hid}`]: {text:t, points:n, order}}, false);
+      put(syncHabitsUpd(editProfile)); toast('습관을 저장했어요.'); break;
+    }
+    case 'removeHabit': if (!confirm('이 습관을 삭제할까요? 오늘 점수도 달라질 수 있어요.')) return; put({[`habits/${editProfile}/${v}`]: null}, false); put(syncHabitsUpd(editProfile)); toast('습관을 삭제했어요.'); break;
+    case 'saveScore': {
+      const n = points('bonus'), rt = points('rate', 100000);
+      if (n === null || rt === null) return toast('보너스는 0~100점, 적립금은 0~100,000원 사이로 입력해 주세요.');
+      const u = {bonus:n, rate:rt};
+      for (const q of profiles()) if (record(q.id, d)) { u[`records/${q.id}/${d}/bonus`] = n; u[`records/${q.id}/${d}/rate`] = rt; }
+      clean('bonus','rate'); put(u); toast('점수·적립금 설정을 저장했어요.'); break;
+    }
+    case 'editRule': { const r = state.rules[v]; if (!r) return; $('ruleText').value = r.text; $('ruleEditId').value = v; $('ruleSave').textContent = '수정 저장'; dirty.add('ruleText'); dirty.add('ruleEditId'); $('ruleText').focus(); break; }
+    case 'addRule': {
+      const t = value('ruleText'), id = value('ruleEditId'); if (!t) return toast('약속 내용을 입력해 주세요.');
+      clean('ruleText','ruleEditId');
+      if (id && state.rules[id]) put({[`rules/${id}/text`]: t}); else put({[`rules/${uid()}`]: {text:t, order:nextOrder(state.rules)}});
+      toast('가족 약속을 저장했어요.'); break;
+    }
+    case 'addRec': put({[`rules/${uid()}`]: {text:v, order:nextOrder(state.rules)}}); toast('가족 약속을 추가했어요.'); break;
+    case 'removeRule': if (!confirm('이 약속을 목록에서 삭제할까요? 이전 기록은 보관돼요.')) return; put({[`rules/${v}`]: null}); toast('약속을 삭제했어요.'); break;
+    case 'changePin': if (await openPin('new')) render(); break;
+    case 'rememberDevice': if (!confirm('이 기기를 부모 기기로 기억할까요? 아이들이 쓰는 공용 탭에서는 사용하지 마세요.')) return; lsSet(LS.parent, '1'); render(); break;
+    case 'forgetDevice': lsDel(LS.parent); unlockedAt = lastAct = Date.now(); render(); toast('이제 이 기기에서도 PIN을 물어봐요.'); break;
+    case 'connect': screen = 'setup'; render(); break;
+    case 'backup': {
+      const blob = new Blob([JSON.stringify(state, null, 2)], {type:'application/json'}), url = URL.createObjectURL(blob), link = document.createElement('a');
+      link.href = url; link.download = '오늘도한뼘_백업_' + d + '.json'; document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000); break;
+    }
+    case 'import': $('importFile').click(); break;
+    case 'importOld': {
+      let data = null; try { data = fromV1(JSON.parse(lsGet(LS.old))); } catch(e){}
+      if (!data) return toast('이전 버전 기록을 읽지 못했어요.');
+      if (!confirm('현재 기록을 이전 버전 기록으로 바꿀까요? (현재 기록은 사라지니 먼저 백업하세요)')) return;
+      data.pinHash = state.pinHash; data.rate = state.rate; replaceAll(data); toast('이전 버전 기록을 가져왔어요.'); break;
+    }
+  }
+}
+$('importFile').addEventListener('change', async e => {
+  const file = e.target.files[0]; e.target.value = ''; if (!file) return;
+  try {
+    const raw = JSON.parse(await file.text());
+    const data = raw?.version === 1 ? fromV1(raw) : validV2(raw) ? raw : null;
+    if (!data) throw Error('invalid');
+    if (!confirm('현재 기록을 백업 파일의 기록으로 바꿀까요?')) return;
+    if (!data.pinHash) data.pinHash = state.pinHash;
+    replaceAll(data); toast('백업 기록을 복원했어요.');
+  } catch(err) { toast('올바른 오늘도 한 뼘 백업 파일이 아니에요.'); }
+});
+
+/* ---------- 시작 · Firebase ---------- */
+function parseCfg(t){
+  const m = String(t || '').match(/\{[\s\S]*\}/); if (!m) return null;
+  const s = m[0].replace(/([{,]\s*)([A-Za-z_]\w*)\s*:/g, '$1"$2":').replace(/'/g, '"').replace(/,\s*}/g, '}');
+  try { const o = JSON.parse(s); return o && o.apiKey && o.projectId ? o : null; } catch(e) { return null; }
+}
+function loadLocal(){
+  try { const raw = lsGet(LS.state); state = raw ? normalize(JSON.parse(raw)) : makeDefaults(); } catch(e) { state = makeDefaults(); toast('저장된 기록을 읽지 못해 새로 시작해요.'); }
+  fixSelected(); screen = 'main'; render();
+}
+async function startCloud(cfg){
+  mode = 'cloud'; screen = 'loading'; render();
+  try {
+    const [A, Au, D] = await Promise.all([import(SDK + 'firebase-app.js'), import(SDK + 'firebase-auth.js'), import(SDK + 'firebase-database.js')]);
+    fb = {...A, ...Au, ...D};
+  } catch(e) { screen = 'error'; errMsg = 'Firebase를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'; render(); return; }
+  let db;
+  try { const app = fb.initializeApp(cfg); auth = fb.getAuth(app); db = fb.getDatabase(app); }
+  catch(e) { screen = 'error'; errMsg = 'Firebase 설정값이 올바르지 않아요. (' + e.message + ')'; render(); return; }
+  rootRef = fb.ref(db, 'families/' + FAMILY_ID);
+  fb.onValue(fb.ref(db, '.info/connected'), s => { connected = !!s.val(); renderChip(); });
+  fb.onAuthStateChanged(auth, u => {
+    user = u; if (unsubData) { unsubData(); unsubData = null; }
+    if (!u) { state = null; screen = 'login'; render(); return; }
+    screen = 'loading'; render();
+    unsubData = fb.onValue(rootRef, snap => {
+      if (!snap.exists()) {
+        if (seeded) return; seeded = true;
+        let seed = makeDefaults();
+        const loc = lsGet(LS.state);
+        if (loc && confirm('이 기기에 저장해 둔 기록이 있어요. 이 기록으로 클라우드를 시작할까요?')) { try { seed = normalize(JSON.parse(loc)); } catch(e){} }
+        fb.set(rootRef, seed).catch(e => { screen = 'error'; errMsg = '처음 기록을 만들지 못했어요. (' + (e.code || e.message) + ')'; render(); });
+        return;
+      }
+      state = normalize(snap.val()); screen = 'main'; render();
+    }, () => { screen = 'denied'; render(); });
+  });
+}
+async function login(){
+  try { await fb.signInWithPopup(auth, new fb.GoogleAuthProvider()); }
+  catch(e) {
+    const msg = {'auth/unauthorized-domain':'이 주소가 Firebase에 등록되지 않았어요. Authentication > 설정 > 승인된 도메인에 추가해 주세요.', 'auth/popup-blocked':'팝업이 차단됐어요. 팝업을 허용한 뒤 다시 눌러 주세요.', 'auth/popup-closed-by-user':'로그인 창이 닫혔어요.', 'auth/operation-not-allowed':'Firebase에서 Google 로그인을 켜 주세요.'}[e.code];
+    toast(msg || '로그인하지 못했어요 (' + (e.code || e.message) + ')');
+  }
+}
+
+// 날짜가 바뀌거나, 앱으로 돌아오거나, 5분간 쓰지 않으면 새로고침/잠금
+let shownDay = today();
+function tick(){
+  if (screen !== 'main') return;
+  const now = today();
+  if (now !== shownDay) { shownDay = now; month = now.slice(0, 7); historyDate = now; render(); }
+  if ((tab === 'parent' || tab === 'settings') && !parentOK() && !pin) { relock(); render(); }
+}
+setInterval(tick, 30000);
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (!remembered()) unlockedAt = 0; } else { tick(); if (screen === 'main') render(); } });
+
+(function boot(){
+  let cfg = FIREBASE_CONFIG; if (!cfg) { try { cfg = JSON.parse(lsGet(LS.cfg) || 'null'); } catch(e) { cfg = null; } }
+  if (cfg) startCloud(cfg);
+  else if (lsGet(LS.mode) === 'local') loadLocal();
+  else { screen = 'setup'; render(); }
+})();
+</script>
+</body>
+</html>
