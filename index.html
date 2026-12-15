@@ -55,7 +55,10 @@ small,.muted{color:var(--muted);font-size:13px}
 .taskmain{display:flex;align-items:center;gap:11px;flex:1;min-width:0;text-align:left;background:none;padding:0;font-weight:600;flex-wrap:wrap}
 .tick{width:31px;height:31px;border:2px solid #d1ddcf;border-radius:10px;display:grid;place-items:center;flex:none;color:transparent;font-size:17px}
 .task.approved .tick{background:#4c805b;border-color:#4c805b;color:white}
-.task.approved .tasktext{color:#6b7c72;text-decoration:line-through}
+.task.approved .tt{color:#6b7c72;text-decoration:line-through}
+.td{margin:4px 0 0;padding-left:17px;font-size:12.5px;font-weight:500;color:var(--muted);line-height:1.55}
+.task.approved .td{opacity:.7}
+.listrow .td{margin-top:2px}
 .task.pending .tick{background:#fbefd0;border-color:#e6c77c;color:#8a6a1e;font-size:15px}
 .task.rejected .tick{background:#fbe6df;border-color:#e3a998;color:#9c4945}
 .tasktext{overflow-wrap:anywhere;flex:1;min-width:0}
@@ -174,6 +177,7 @@ const LS = {state:'one-span-family-v2', cfg:'one-span-firebase-config', mode:'on
 const days = ['월','화','수','목','금','토','일'];
 const RECOMMENDED_RULES = ['나쁜 말, 상처 주는 말 사용하지 않기','약속 지키기 · 어려우면 미리 이야기하기','화가 나도 소리 지르거나 때리지 않기','잘못했을 때 솔직하게 사과하기','서로의 이야기를 끝까지 듣기','가족끼리 비교하지 않기','부탁할 때 존중하는 말 사용하기','고마운 일이 있으면 표현하기'];
 const LOCK_MS = 5 * 60 * 1000;
+const SEED_REV = 2; // 기본 습관을 바꿀 때 올리면, 이미 저장된 가족 데이터에도 한 번 반영돼요
 
 /* ---------- 작은 도구들 ---------- */
 const $ = id => document.getElementById(id);
@@ -203,13 +207,20 @@ function short(s){ const d = parseDate(s); return `${d.getMonth() + 1}/${d.getDa
 
 /* ---------- 기본 데이터 ---------- */
 function makeDefaults(){
-  const P = [['eum','음이','🌷','child'],['dung','둥이','🐻','child'],['third','셋째','🐰','child'],['mom','엄마','🌼','parent'],['dad','아빠','🌳','parent']];
-  const H = {eum:[['독서 20분',10],['스스로 공부하기',10],['책상·가방 정리',5]], dung:[['독서 20분',10],['소리 내어 책 읽기',5],['내 물건 정리',5]], third:[['책 읽기',10],['내 물건 정리',5]], mom:[['나를 위한 독서 10분',10],['가족과 대화하기',5]], dad:[['가족과 대화하기',5],['운동 또는 스트레칭',10]]};
-  const s = {version:2, profiles:{}, habits:{}, goals:{}, rules:{}, bonus:5, rate:10, pinHash:'', records:{}, ledger:{}};
+  const P = [['eum','음이','🌷','child'],['dung','온이','🐻','child'],['third','준이','🐰','child'],['mom','엄마','🌼','parent'],['dad','아빠','🌳','parent']];
+  const TIDY = ['내 물건 정리', 5, '신발 바르게 벗기\n외출복 정리하기\n태권도 가방 정리하기\n가방은 제자리에\n사용한 문구류 제자리 두기'];
+  const HELLO = ['인사 잘하기', 5, '안녕하세요\n다녀왔습니다\n감사합니다\n사랑합니다\n잘 자요'];
+  const YOUNG = [['구몬 학습 20분', 10, ''], ['독서 20분', 10, ''], ['소리 내어 책 읽기', 5, '다른 사람을 방해할 만큼 큰 소리는 안 돼요'], TIDY, ['청결하게 생활하기', 5, '집에 오자마자 외출복 벗기\n손 깨끗하게 씻기'], ['일기 적기', 10, ''], HELLO];
+  const H = {
+    eum:[['독서 40분 이상', 15, '끊어 읽지 않기'], ['피아노 40분 이상', 15, ''], ['수학·국어·영어 문제집 풀이 120분', 20, ''], ['일기 적기', 10, ''], TIDY, HELLO],
+    dung:YOUNG, third:YOUNG,
+    mom:[['나를 위한 독서 10분', 10, ''], ['가족과 대화하기', 5, '']], dad:[['가족과 대화하기', 5, ''], ['운동 또는 스트레칭', 10, '']]
+  };
+  const s = {version:2, seedRev:SEED_REV, profiles:{}, habits:{}, goals:{}, rules:{}, bonus:5, rate:10, pinHash:'', records:{}, ledger:{}};
   P.forEach(([id, name, avatar, role], i) => {
     s.profiles[id] = {name, avatar, role, order:i};
     s.habits[id] = {};
-    H[id].forEach(([text, points], j) => s.habits[id][id + 'h' + j] = {text, points, order:j});
+    H[id].forEach(([text, points, detail], j) => s.habits[id][id + 'h' + j] = {text, points, detail, order:j});
   });
   RECOMMENDED_RULES.slice(0, 4).forEach((text, i) => s.rules['r' + (i + 1)] = {text, order:i});
   return s;
@@ -333,10 +344,22 @@ function put(updates, doRender = true){
 }
 function saveLocal(){ if (!lsSet(LS.state, JSON.stringify(state))) toast('기기 저장에 실패했어요. 백업 파일을 내려받아 주세요.'); }
 function replaceAll(data){
-  state = normalize(data); fixSelected();
+  state = normalize(data); state.seedRev = Math.max(Number(state.seedRev) || 0, SEED_REV); fixSelected();
   if (mode === 'cloud') fb.set(rootRef, state).catch(e => toast('복원 실패 (' + (e.code || e.message) + ')'));
   else saveLocal();
   render();
+}
+// 예전 기본값(음이·둥이·셋째)으로 만들어진 데이터 → 새 이름·습관으로 한 번만 바꿔요
+function migrateUpd(){
+  if ((Number(state.seedRev) || 0) >= SEED_REV) return null;
+  const def = makeDefaults(), d = today(), u = {seedRev: SEED_REV};
+  for (const id of ['eum','dung','third']) {
+    if (!state.profiles[id]) continue;
+    u[`profiles/${id}/name`] = def.profiles[id].name;
+    u[`habits/${id}`] = def.habits[id];
+    if (record(id, d)) { u[`records/${id}/${d}/habits`] = def.habits[id]; u[`records/${id}/${d}/checked`] = null; }
+  }
+  return u;
 }
 function newRecord(pid){ return {habits:clone(state.habits[pid] || {}), checked:{}, bonus:state.bonus, rate:state.rate, goal:state.goals[pid] ? clone(state.goals[pid]) : null, rules:{}, reflection:'', reading:'', created:Date.now()}; }
 function ensure(pid, d){ if (!record(pid, d)) put({[`records/${pid}/${d}`]: newRecord(pid)}, false); return record(pid, d); }
@@ -402,10 +425,12 @@ function screenView(){
     <div class="formactions" style="justify-content:center"><button class="primary" data-act="reload">다시 시도</button>${embeddedCfg ? '' : '<button class="ghost" data-act="resetCfg">연결 설정 다시 하기</button>'}</div></section>`;
 }
 
+const detailLines = t => String(t || '').split('\n').map(x => x.trim()).filter(Boolean);
+function detailHtml(t){ const L = detailLines(t); return L.length ? `<ul class="td">${L.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''; }
 function taskRow(h, s, child, wr){
   const label = {pending:'확인 대기', rejected:'다시 확인해요', approved:child ? '적립 완료' : ''}[s] || '';
   const tick = {pending:'⏳', rejected:'↺'}[s] || '✓';
-  return `<div class="task ${s || ''}"><button class="taskmain" data-act="habit" data-val="${esc(h.id)}" aria-pressed="${!!s}"><span class="tick">${tick}</span><span class="tasktext">${esc(h.text)}</span>${label ? `<span class="stchip ${s}">${label}</span>` : ''}</button><span class="taskright"><span class="point">+${num(h.points)}점</span>${child && wr ? `<span class="won">${won(h.points * wr)}</span>` : ''}</span></div>`;
+  return `<div class="task ${s || ''}"><button class="taskmain" data-act="habit" data-val="${esc(h.id)}" aria-pressed="${!!s}"><span class="tick">${tick}</span><span class="tasktext"><span class="tt">${esc(h.text)}</span>${label ? ` <span class="stchip ${s}">${label}</span>` : ''}${detailHtml(h.detail)}</span></button><span class="taskright"><span class="point">+${num(h.points)}점</span>${child && wr ? `<span class="won">${won(h.points * wr)}</span>` : ''}</span></div>`;
 }
 function todayView(p){
   const d = today(), r = record(p.id, d), child = isChild(p.id), H = r ? hs(r) : habitsOf(p.id), c = r?.checked || {};
@@ -496,8 +521,9 @@ function settingsView(){
   <div class="switches">${profiles().map(q => `<button class="small ${q.id === p.id ? 'active' : ''}" data-act="editProfile" data-val="${esc(q.id)}">${esc(q.avatar)} ${esc(q.name)}</button>`).join('')}</div>
   <div class="fieldrow"><div><label for="profileName">이름 또는 별명</label><input id="profileName" maxlength="20" value="${esc(p.name)}"></div><div><label for="profileAvatar">캐릭터</label><select id="profileAvatar">${[...new Set([p.avatar,'🌷','🐻','🐰','🌼','🌳','🐱','🦊','🐼','🦁','🐶','🐧','🦖','🌻','⭐','🍀'])].map(a => `<option ${a === p.avatar ? 'selected' : ''}>${esc(a)}</option>`).join('')}</select></div></div>
   <div class="formactions"><button class="primary small" data-act="saveProfile">프로필 저장</button></div>
-  <div style="margin-top:22px"><h3>${esc(p.name)}의 매일 습관</h3>${habitsOf(p.id).map(h => `<div class="listrow"><div>${esc(h.text)} <small>+${h.points}점${isChild(p.id) && state.rate ? ' · ' + won(h.points * state.rate) : ''}</small></div><button class="small ghost" data-act="editHabit" data-val="${esc(h.id)}">수정</button><button class="small danger" data-act="removeHabit" data-val="${esc(h.id)}">삭제</button></div>`).join('')}
-  <div class="fieldrow"><div><label for="habitText">습관 이름</label><input id="habitText" maxlength="80" placeholder="예: 운동 15분"></div><div><label for="habitPoints">점수</label><input id="habitPoints" type="number" min="0" max="100" value="10"></div></div><input id="habitEditId" type="hidden">
+  <div style="margin-top:22px"><h3>${esc(p.name)}의 매일 습관</h3>${habitsOf(p.id).map(h => `<div class="listrow"><div>${esc(h.text)} <small>+${h.points}점${isChild(p.id) && state.rate ? ' · ' + won(h.points * state.rate) : ''}</small>${detailHtml(h.detail)}</div><button class="small ghost" data-act="editHabit" data-val="${esc(h.id)}">수정</button><button class="small danger" data-act="removeHabit" data-val="${esc(h.id)}">삭제</button></div>`).join('')}
+  <div class="fieldrow"><div><label for="habitText">습관 이름</label><input id="habitText" maxlength="80" placeholder="예: 운동 15분"></div><div><label for="habitPoints">점수</label><input id="habitPoints" type="number" min="0" max="100" value="10"></div></div>
+  <label for="habitDetail">세부 목록 (한 줄에 하나씩, 없어도 돼요)</label><textarea id="habitDetail" rows="3" maxlength="400" placeholder="예:&#10;신발 바르게 벗기&#10;가방은 제자리에"></textarea><input id="habitEditId" type="hidden">
   <div class="formactions"><button id="habitSave" class="primary small" data-act="addHabit">습관 추가</button></div><p class="muted" style="margin-top:10px">오늘과 이후의 습관에 반영돼요. 지난 날짜의 기록은 그대로예요.</p></div></section>
   <section class="panel"><h3>점수 · 적립금</h3>
   <div class="fieldrow pay"><div><label for="bonus">하루 습관 전체 완료 보너스(점)</label><input id="bonus" type="number" min="0" max="100" value="${state.bonus}"></div><div><label for="rate">1점당 적립금(원)</label><input id="rate" type="number" min="0" max="100000" value="${state.rate}"></div></div>
@@ -676,14 +702,15 @@ async function handle(b){
     // 부모: 설정
     case 'editProfile': editProfile = v; dirty.clear(); render(); break;
     case 'saveProfile': { const n = value('profileName'); if (!n) return toast('이름을 입력해 주세요.'); clean('profileName','profileAvatar'); put({[`profiles/${editProfile}/name`]: n, [`profiles/${editProfile}/avatar`]: value('profileAvatar')}); toast('프로필을 저장했어요.'); break; }
-    case 'editHabit': { const h = state.habits[editProfile]?.[v]; if (!h) return; $('habitText').value = h.text; $('habitPoints').value = h.points; $('habitEditId').value = v; $('habitSave').textContent = '수정 저장'; dirty.add('habitText'); dirty.add('habitPoints'); dirty.add('habitEditId'); $('habitText').focus(); break; }
+    case 'editHabit': { const h = state.habits[editProfile]?.[v]; if (!h) return; $('habitText').value = h.text; $('habitPoints').value = h.points; $('habitDetail').value = h.detail || ''; $('habitEditId').value = v; $('habitSave').textContent = '수정 저장'; dirty.add('habitText'); dirty.add('habitPoints'); dirty.add('habitDetail'); dirty.add('habitEditId'); $('habitText').focus(); break; }
     case 'addHabit': {
       const t = value('habitText'), n = points('habitPoints'), id = value('habitEditId');
       if (!t || n === null) return toast('습관 이름과 0~100 사이 점수를 입력해 주세요.');
       const hid = id && state.habits[editProfile]?.[id] ? id : uid();
       const order = id && state.habits[editProfile]?.[id] ? state.habits[editProfile][id].order : nextOrder(state.habits[editProfile]);
-      clean('habitText','habitPoints','habitEditId');
-      put({[`habits/${editProfile}/${hid}`]: {text:t, points:n, order}}, false);
+      const detail = detailLines($('habitDetail')?.value).join('\n');
+      clean('habitText','habitPoints','habitDetail','habitEditId');
+      put({[`habits/${editProfile}/${hid}`]: {text:t, points:n, detail, order}}, false);
       put(syncHabitsUpd(editProfile)); toast('습관을 저장했어요.'); break;
     }
     case 'removeHabit': if (!confirm('이 습관을 삭제할까요? 오늘 점수도 달라질 수 있어요.')) return; put({[`habits/${editProfile}/${v}`]: null}, false); put(syncHabitsUpd(editProfile)); toast('습관을 삭제했어요.'); break;
@@ -740,6 +767,7 @@ function parseCfg(t){
 }
 function loadLocal(){
   try { const raw = lsGet(LS.state); state = raw ? normalize(JSON.parse(raw)) : makeDefaults(); } catch(e) { state = makeDefaults(); toast('저장된 기록을 읽지 못해 새로 시작해요.'); }
+  const mu = migrateUpd(); if (mu) put(mu, false);
   fixSelected(); screen = 'main'; render();
 }
 async function startCloud(cfg){
@@ -766,7 +794,9 @@ async function startCloud(cfg){
         fb.set(rootRef, seed).catch(e => { screen = 'error'; errMsg = '처음 기록을 만들지 못했어요. (' + (e.code || e.message) + ')'; render(); });
         return;
       }
-      state = normalize(snap.val()); screen = 'main'; render();
+      state = normalize(snap.val());
+      const mu = migrateUpd(); if (mu) put(mu, false);
+      screen = 'main'; render();
     }, () => { screen = 'denied'; render(); });
   });
 }
